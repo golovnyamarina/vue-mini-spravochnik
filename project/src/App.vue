@@ -5,13 +5,16 @@ import initialData from './employees.json'
 const STORAGE_KEY = 'employees_db'
 
 const employees = ref([])
-
 const searchQuery = ref('')
 const selectedDepartment = ref('')
 
 const sortKey = ref('id')
 const sortOrder = ref(1)
 
+// Состояние модального окна
+const isModalOpen = ref(false)
+
+// Поля формы
 const newName = ref('')
 const newDepartment = ref('IT')
 const newSalary = ref('')
@@ -19,11 +22,7 @@ const errorMessage = ref('')
 
 onMounted(() => {
   const saved = localStorage.getItem(STORAGE_KEY)
-  if (saved) {
-    employees.value = JSON.parse(saved)
-  } else {
-    employees.value = initialData
-  }
+  employees.value = saved ? JSON.parse(saved) : initialData
 })
 
 watch(employees, (newVal) => {
@@ -63,6 +62,14 @@ const averageSalary = computed(() => {
   return Math.round(sum / employees.value.length)
 })
 
+const openModal = () => {
+  errorMessage.value = ''
+  newName.value = ''
+  newDepartment.value = 'IT'
+  newSalary.value = ''
+  isModalOpen.value = true
+}
+
 const addEmployee = () => {
   errorMessage.value = ''
 
@@ -87,9 +94,7 @@ const addEmployee = () => {
     salary: Number(newSalary.value)
   })
 
-  newName.value = ''
-  newDepartment.value = 'IT'
-  newSalary.value = ''
+  isModalOpen.value = false
 }
 
 const deleteEmployee = (id) => {
@@ -98,14 +103,20 @@ const deleteEmployee = (id) => {
   }
 }
 </script>
+
 <template>
   <div>
     <h1>Справочник сотрудников</h1>
+
+    <!-- Статистика -->
     <p>
       <strong>Всего сотрудников: {{ totalEmployees }}</strong> | 
       <strong>Средняя зарплата: {{ averageSalary }} ₽</strong>
     </p>
+
     <hr />
+
+    <!-- Поиск, фильтр и кнопка вызова модального окна -->
     <div>
       <input 
         v-model="searchQuery" 
@@ -119,10 +130,13 @@ const deleteEmployee = (id) => {
         <option value="HR">HR</option>
         <option value="Sales">Sales</option>
       </select>
+
+      <button @click="openModal">+ Добавить сотрудника</button>
     </div>
 
     <br />
 
+    <!-- Таблица сотрудников -->
     <table border="1" cellpadding="8" cellspacing="0">
       <thead>
         <tr>
@@ -157,23 +171,51 @@ const deleteEmployee = (id) => {
       </tbody>
     </table>
 
-    <hr />
-
-
-    <h3>Добавить сотрудника</h3>
-    <form @submit.prevent="addEmployee">
-      <input v-model="newName" type="text" placeholder="Имя и фамилия" />
-      
-      <select v-model="newDepartment">
-        <option value="IT">IT</option>
-        <option value="HR">HR</option>
-        <option value="Sales">Sales</option>
-      </select>
-
-      <input v-model.number="newSalary" type="number" placeholder="Зарплата" />
-
-      <button type="submit">Добавить</button>
-    </form>
-    <p v-if="errorMessage" style="color: red">{{ errorMessage }}</p>
+    <!-- Простое модальное окно -->
+    <div v-if="isModalOpen" class="modal-overlay">
+      <div class="modal-box">
+        <h3>Добавить сотрудника</h3>
+        <form @submit.prevent="addEmployee">
+          <div>
+            <input v-model="newName" type="text" placeholder="Имя и фамилия" />
+          </div>
+          <br />
+          <div>
+            <select v-model="newDepartment">
+              <option value="IT">IT</option>
+              <option value="HR">HR</option>
+              <option value="Sales">Sales</option>
+            </select>
+          </div>
+          <br />
+          <div>
+            <input v-model.number="newSalary" type="number" placeholder="Зарплата" />
+          </div>
+          <br />
+          <p v-if="errorMessage" style="color: red">{{ errorMessage }}</p>
+          <button type="submit">Сохранить</button>
+          <button type="button" @click="isModalOpen = false">Отмена</button>
+        </form>
+      </div>
+    </div>
   </div>
 </template>
+
+<style scoped>
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-box {
+  background: white;
+  padding: 20px;
+  border: 1px solid black;
+}
+</style>
