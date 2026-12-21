@@ -1,0 +1,5 @@
+[
+  { "id": 1, "name": "Иван Иванов", "department": "IT", "salary": 80000 },
+  { "id": 2, "name": "Анна Петрова", "department": "HR", "salary": 70000 },
+  { "id": 3, "name": "Сергей Смирнов", "department": "Sales", "salary": 65000 }
+]
